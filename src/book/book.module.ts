@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
-import { BookService } from './book.service.js';
-import { BookController } from './book.controller.js';
-
+import { BooksService } from './book.service.js';
+import { BooksController } from './book.controller.js';
+import { PrismaService } from '../prisma/prisma.js';
 
 @Module({
-  controllers: [BookController],
-  providers: [BookService],
+  controllers: [BooksController],
+  providers: [BooksService, PrismaService],
+  exports: [BooksService],
 })
-export class BookModule {}
+export class BooksModule {}

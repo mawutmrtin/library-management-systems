@@ -8,10 +8,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(config: ConfigService) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-      secretOrKey: config.getOrThrow('JWT_SECRET'),
+      ignoreExpiration: false,
+      secretOrKey: config.getOrThrow<string>('JWT_SECRET'),
     });
   }
-  validate(payload: any) {
-    return { id: payload.sub, email: payload.email, role: payload.role };
+
+  validate(payload: { sub: number; email: string; role: string }) {
+    return { userId: payload.sub, email: payload.email, role: payload.role };
   }
 }

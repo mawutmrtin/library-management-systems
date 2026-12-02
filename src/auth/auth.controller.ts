@@ -1,10 +1,24 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post, UseGuards } from '@nestjs/common';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { AuthService } from './auth.service.js';
+import { RegisterDto } from './dto/register.dto.js';
+import { LoginDto } from './dto/login.dto.js';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private auth: AuthService) {}
+  constructor(private readonly authService: AuthService) {}
 
-  @Post('register') register(@Body() dto: Parameters<AuthService['register']>[0]) { return this.auth.register(dto); }
-  @Post('login') login(@Body() dto: Parameters<AuthService['login']>[0]) { return this.auth.login(dto); }
+  @Post('register')
+  register(@Body() dto: RegisterDto) {
+    return this.authService.register(dto);
+  }
+
+  // Stretch: rate-limit login to 5 attempts per minute
+  @Post('login')
+  @HttpCode(200)
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  login(@Body() dto: LoginDto) {
+    return this.authService.login(dto);
+  }
 }
